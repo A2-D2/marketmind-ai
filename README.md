@@ -1,48 +1,89 @@
 # MarketMind
 
-Agentic equity research platform (capstone). The differentiating feature will be
-**Thesis Evolution**: how the evidence and investment thesis around a company
-changes over time (supporting, challenging, and unresolved evidence).
+**Multi-agent equity research platform | Python · OpenAI Agents SDK · Next.js**
 
-Works with any ticker. MU, NVDA and ALAB are used only for development/testing.
+MarketMind turns a stock ticker into an evidence-backed equity research report, combining financial data, SEC filings, market developments and comparable-company analysis.
 
-> Research tooling only. No trading execution, no price prediction.
+Built as an Agentic AI capstone project, it separates **AI reasoning from deterministic data retrieval and validation** to produce more transparent, traceable research.
 
-## Status
+## Features
 
-Step 1: financial data module (yfinance). No LLM, SEC, news, or UI yet.
+- **Five specialised agents** for financial research, SEC filings, market/comps, investment analysis and report writing.
+- **Live data integration** using yfinance, SEC EDGAR and Tavily.
+- **Evidence-grounded research** with source citations, peer verification and corrective retries.
+- **Investment thesis generation** covering bull/bear arguments, risks and a BUY/HOLD/SELL research signal.
+- **Interactive Next.js dashboard** with live pipeline progress, research reports and architecture visualisation.
 
-## Setup
+## Architecture
+
+```text
+                  Stock Ticker
+                       │
+         ┌─────────────┼─────────────┐
+         ▼             ▼             ▼
+     Financial       Filings      Market/Comps
+      Research       Research       Research
+         │             │             │
+         └─────────────┼─────────────┘
+                       ▼
+              Python Validation
+                       │
+                       ▼
+                 Analyst Agent
+                       │
+                       ▼
+                  Writer Agent
+                       │
+                       ▼
+                 Research Report
+```
+
+**Design principle:** Python handles calculations, data retrieval and verification. AI agents handle interpretation, evidence assessment and synthesis.
+
+## Tech Stack
+
+| | |
+|---|---|
+| **Backend & Agents** | Python, OpenAI Agents SDK, Pydantic |
+| **Data Sources** | yfinance, SEC EDGAR (edgartools), Tavily |
+| **Frontend** | Next.js, TypeScript, Tailwind CSS |
+
+## Quick Start
 
 ```bash
+# Backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # not required yet
+cp .env.example .env
 ```
 
-## Try it
+Configure `OPENAI_API_KEY`, `TAVILY_API_KEY` and `EDGAR_IDENTITY` in `.env`.
 
 ```bash
-python scripts/test_financials.py MU
-python scripts/test_financials.py NVDA --json
-python scripts/test_filings.py MU          # SEC 10-K risk factors, no LLM
-python scripts/run_filings_agent.py MU      # Filings/Risk Research Agent (calls OpenAI)
-python scripts/run_market_agent.py MU       # Market/Comps Agent (3 Tavily searches + OpenAI)
+# Run equity research
+python scripts/run_full_research.py MU
+
+# Start dashboard
+cd frontend
+npm install
+npm run dev
 ```
 
-## Layout
+Open **http://localhost:3000**.
 
-```
-src/marketmind/data/financials.py   # yfinance retrieval -> CompanyFinancials dataclass
-scripts/test_financials.py          # CLI smoke test
-src/marketmind/data/filings.py      # edgartools latest 10-K -> bounded Item 1A evidence (FilingEvidence)
-src/marketmind/agents/filings_research.py  # Filings/Risk Research Agent (evidence-cited output)
-src/marketmind/agents/market_research.py   # Market/Comps Agent: peer names + context -> verified, resolved comps dataset
-```
+Best suited to US-listed equities with SEC filings; MU, AAPL and NVDA are example test tickers.
 
-## Design notes
+## Challenges & Improvements
 
-- Data retrieval is kept separate from LLM analysis.
-- Missing yfinance fields are `None` (never guessed) and noted in `warnings`.
-- Output is a plain dataclass, convertible to a dict/JSON for later agents.
+Early testing exposed unsupported claims, weak peer selections and incorrect source references. These were addressed through **source-grounding checks, ticker validation, deterministic financial calculations and corrective agent retries**.
+
+## What's Next — Thesis Evolution
+
+The planned differentiating feature is **Thesis Evolution**: tracking how an investment thesis changes over time as new evidence emerges, distinguishing between supporting, challenging and unresolved developments.
+
+Further improvements include stronger peer ranking, lower token usage, caching and automated evaluation.
+
+---
+
+*Educational research prototype. Not financial advice. No trading execution or price prediction.*
