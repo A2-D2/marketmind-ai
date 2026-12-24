@@ -36,6 +36,7 @@ export interface ParsedReport {
   sources: SourceItem[];
   usage: UsageRow[];
   tavilyRequests: string | null;
+  estCost: string | null; // e.g. "0.0421" (USD, estimate); null for reports saved before cost tracking
 }
 
 export function splitTable(body: string): { table: Table | null; rest: string } {
@@ -64,16 +65,19 @@ function parseSources(body: string): SourceItem[] {
   return items;
 }
 
-function parseUsage(body: string): { usage: UsageRow[]; tavily: string | null } {
+function parseUsage(body: string): { usage: UsageRow[]; tavily: string | null; estCost: string | null } {
   const usage: UsageRow[] = [];
   let tavily: string | null = null;
+  let estCost: string | null = null;
   for (const line of body.split("\n")) {
     const u = /^- (.+?): requests=([\d,]+), input=([\d,]+), output=([\d,]+), total=([\d,]+)/.exec(line);
     if (u) usage.push({ agent: u[1], requests: u[2], input: u[3], output: u[4], total: u[5] });
     const t = /^- Tavily requests: (\d+)/.exec(line);
     if (t) tavily = t[1];
+    const c = /^- Estimated LLM cost: \$([\d.]+)/.exec(line);
+    if (c) estCost = c[1];
   }
-  return { usage, tavily };
+  return { usage, tavily, estCost };
 }
 
 export function parseReport(md: string): ParsedReport {
@@ -97,7 +101,7 @@ export function parseReport(md: string): ParsedReport {
 
   const kf = splitTable(sections["Key Financials"] ?? "");
   const cp = splitTable(sections["Comparable Companies"] ?? "");
-  const { usage, tavily } = parseUsage(sections["Run Details"] ?? "");
+  const { usage, tavily, estCost } = parseUsage(sections["Run Details"] ?? "");
 
   return {
     company: title?.[1] ?? "Unknown company",
@@ -112,5 +116,6 @@ export function parseReport(md: string): ParsedReport {
     sources: parseSources(sections["Sources"] ?? ""),
     usage,
     tavilyRequests: tavily,
+    estCost,
   };
 }

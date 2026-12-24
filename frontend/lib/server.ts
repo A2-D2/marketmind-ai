@@ -34,3 +34,18 @@ export function redact(text: string): string {
     .replace(/tvly-[A-Za-z0-9_\-]{8,}/g, "tvly-***")
     .replace(/(api[_-]?key|authorization|bearer)(\s*[:=]\s*|\s+)\S+/gi, "$1$2***");
 }
+
+// Guard for endpoints that spend money. The Host check stops DNS rebinding and LAN access; the
+// Origin and JSON checks stop other websites from posting here with a "simple" request.
+const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+
+export function rejectUntrusted(request: Request): Response | null {
+  const host = request.headers.get("host") ?? "";
+  if (!LOCAL_HOST_RE.test(host) || request.headers.get("origin") !== `http://${host}`) {
+    return Response.json({ error: "Forbidden." }, { status: 403 });
+  }
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return Response.json({ error: "Content-Type must be application/json." }, { status: 415 });
+  }
+  return null;
+}

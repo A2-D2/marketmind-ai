@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import Nav from "@/components/Nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MarketMind — Agentic Equity Research",
-  description: "Multi-agent, evidence-cited equity research.",
+  title: "MarketMind",
+  description: "Trading research, charts and replay.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <Nav />
+        {children}
+      </body>
     </html>
   );
 }

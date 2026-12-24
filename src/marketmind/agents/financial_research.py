@@ -7,18 +7,18 @@ and never fetches data itself.
 from __future__ import annotations
 
 import json
-import os
 import re
 from collections.abc import Callable
 from statistics import mean
 
-from agents import Agent, Runner
+from agents import Agent
 from agents.usage import Usage
 from pydantic import BaseModel, Field
 
 from marketmind.data.financials import CompanyFinancials
+from marketmind.llm.config import get_agent_model
+from marketmind.llm.runner import run_agent
 
-DEFAULT_MODEL = "gpt-4.1-mini"
 
 
 class FinancialResearchOutput(BaseModel):
@@ -136,7 +136,7 @@ def create_financial_research_agent(model: str | None = None) -> Agent:
     return Agent(
         name="FinancialResearchAgent",
         instructions=INSTRUCTIONS,
-        model=model or os.getenv("OPENAI_MODEL", DEFAULT_MODEL),
+        model=model or get_agent_model("research"),
         output_type=FinancialResearchOutput,
     )
 
@@ -172,7 +172,7 @@ async def run_financial_research(
     """
     agent = create_financial_research_agent(model)
     prompt = build_agent_input(fin)
-    result = await Runner.run(agent, prompt)
+    result = await run_agent(agent, prompt)
     usage = result.context_wrapper.usage
     out = result.final_output
 
@@ -185,7 +185,7 @@ async def run_financial_research(
             "Rewrite the full analysis without them and without the conclusions they imply "
             "(valuation judgements, leverage, cyclicality, all-time claims)."
         )
-        retry = await Runner.run(agent, retry_prompt)
+        retry = await run_agent(agent, retry_prompt)
         usage.add(retry.context_wrapper.usage)
         out = retry.final_output
         violations = validate_output(out)

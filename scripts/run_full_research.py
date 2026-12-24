@@ -18,9 +18,10 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 
-from marketmind.agents.analyst import DEFAULT_MODEL  # noqa: E402
 from marketmind.data.filings import EdgarIdentityError, require_edgar_identity  # noqa: E402
 from marketmind.data.web_research import TavilyKeyError, require_tavily_key  # noqa: E402
+from marketmind.llm.config import get_agent_model  # noqa: E402
+from marketmind.llm.ledger import BudgetExceeded, month_status  # noqa: E402
 from marketmind.pipeline import STAGES, run_full_research  # noqa: E402
 
 
@@ -48,7 +49,10 @@ async def main():
         last[0] = now
         print(f"{i}/{len(STAGES)} {name}...", flush=True)
 
-    run = await run_full_research(args.ticker, progress)
+    try:
+        run = await run_full_research(args.ticker, progress)
+    except BudgetExceeded as exc:
+        sys.exit(str(exc))
     print(f"      done ({time.monotonic() - last[0]:.1f}s)\n", flush=True)
 
     print(run.report_markdown)
@@ -59,11 +63,14 @@ async def main():
         print(f"  FAILED {stage}: {err}")
     print(f"Signal: {run.analysis.investment_signal}")
     print(f"Tavily requests: {run.tavily_requests}")
-    print(f"Token usage ({os.getenv('OPENAI_MODEL', DEFAULT_MODEL)}):")
+    print(f"Token usage (models: {', '.join(sorted({get_agent_model(r) for r in ('research', 'analyst', 'writer')}))}):")
     for line in run.usage_lines()[:-1]:
         print(f"  {line}")
     for w in run.warnings:
         print(f"WARNING: {w}")
+    b = month_status()
+    budget = f"${b['budget_usd']:.2f}" if b["budget_usd"] is not None else "no budget"
+    print(f"LLM spend {b['month']}: ~${b['spent_usd']:.4f} of {budget} (estimate, status: {b['status']})")
     print(f"Elapsed: {time.monotonic() - t0:.1f}s")
 
     if not args.no_save:

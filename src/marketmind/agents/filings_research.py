@@ -8,17 +8,17 @@ by the caller. It has no tools and never fetches data itself. Filing provenance
 from __future__ import annotations
 
 import json
-import os
 import re
 from collections.abc import Callable
 
-from agents import Agent, Runner
+from agents import Agent
 from agents.usage import Usage
 from pydantic import BaseModel, Field
 
 from marketmind.data.filings import FilingEvidence
+from marketmind.llm.config import get_agent_model
+from marketmind.llm.runner import run_agent
 
-DEFAULT_MODEL = "gpt-4.1-mini"
 
 
 class Finding(BaseModel):
@@ -124,7 +124,7 @@ def create_filings_research_agent(model: str | None = None) -> Agent:
     return Agent(
         name="FilingsResearchAgent",
         instructions=INSTRUCTIONS,
-        model=model or os.getenv("OPENAI_MODEL", DEFAULT_MODEL),
+        model=model or get_agent_model("research"),
         output_type=FilingsAgentDraft,
     )
 
@@ -185,7 +185,7 @@ async def run_filings_research(
 
     agent = create_filings_research_agent(model)
     prompt = build_agent_input(ev)
-    result = await Runner.run(agent, prompt)
+    result = await run_agent(agent, prompt)
     usage = result.context_wrapper.usage
     out = result.final_output
 
@@ -197,7 +197,7 @@ async def run_filings_research(
             f"{prompt}\n\nYour previous answer had grounding problems: {'; '.join(problems)}. "
             "Rewrite the full analysis citing only existing evidence_ids and verbatim quotes."
         )
-        retry = await Runner.run(agent, retry_prompt)
+        retry = await run_agent(agent, retry_prompt)
         usage.add(retry.context_wrapper.usage)
         out = retry.final_output
         problems = validate_output(out, ev)

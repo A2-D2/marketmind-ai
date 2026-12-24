@@ -1,0 +1,22 @@
+# Tooling config only (no packaging). Install deps with: pip install -r requirements.txt -r requirements-dev.txt
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests", "scripts"]
+extend-exclude = ["frontend", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.pyright]
+# New modules are type-checked; the original agents/data code predates Pyright and is not gated.
+include = ["src/marketmind/marketdata", "src/marketmind/llm", "src/marketmind/api", "src/marketmind/db.py", "tests"]
+extraPaths = ["src", "."]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
