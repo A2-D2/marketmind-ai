@@ -13,7 +13,7 @@ export function Citation({ ids }: { ids: string[] }) {
         <a
           key={id}
           href={`#src-${id}`}
-          className="ml-1 inline-block rounded-sm border border-line px-1 font-mono text-[10.5px] leading-4 text-accent-soft hover:border-accent hover:text-accent"
+          className="ml-1 inline-block rounded-sm border border-line px-1 font-mono text-[10.5px] leading-4 text-accent hover:border-accent hover:text-accent"
         >
           {id}
         </a>
@@ -38,7 +38,7 @@ export function Inline({ text }: { text: string }) {
           const url = p.replace(/[.,;]+$/, "");
           return (
             <Fragment key={i}>
-              <a href={url} target="_blank" rel="noreferrer" className="break-all text-accent-soft hover:text-accent hover:underline">
+              <a href={url} target="_blank" rel="noreferrer" className="break-all text-accent hover:text-accent-hover hover:underline">
                 {url}
               </a>
               {p.slice(url.length)}
@@ -66,7 +66,7 @@ export function DataTable({ table, compact = false }: { table: Table; compact?: 
         </thead>
         <tbody>
           {table.rows.map((row, r) => (
-            <tr key={r} className="border-b border-line/60 last:border-0 hover:bg-white/[0.02]">
+            <tr key={r} className="border-b border-line/60 last:border-0 hover:bg-panel/60">
               {row.map((cell, c) => (
                 <td
                   key={c}

@@ -6,12 +6,14 @@
 // Only parsed progress and the saved report reach the browser, never raw stdout or env.
 import { spawn } from "node:child_process";
 import { readFile, stat } from "node:fs/promises";
-import { REPO_ROOT, normalizeTicker, pythonExecutable, redact, reportPath } from "@/lib/server";
+import { REPO_ROOT, normalizeTicker, pythonExecutable, redact, rejectUntrusted, reportPath } from "@/lib/server";
 
 const TIMEOUT_MS = 10 * 60 * 1000;
 let running = false; // one live run at a time (protects against double clicks)
 
 export async function POST(request: Request) {
+  const rejected = rejectUntrusted(request);
+  if (rejected) return rejected;
   const body = await request.json().catch(() => ({}));
   const ticker = normalizeTicker((body as { ticker?: unknown }).ticker);
   if (!ticker) return Response.json({ error: "Invalid ticker." }, { status: 400 });

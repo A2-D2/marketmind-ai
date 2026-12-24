@@ -23,6 +23,9 @@ from marketmind.agents.writer import ReportDraft, SourceRef, render_report, run_
 from marketmind.data.filings import FilingEvidence, get_latest_10k_evidence
 from marketmind.data.financials import CompanyFinancials, get_company_financials
 from marketmind.data.web_research import WebResearchEvidence, get_web_research_evidence
+from marketmind.llm.config import get_agent_model
+from marketmind.llm.ledger import check_budget, estimate_cost, new_run_id
+from marketmind.llm.runner import current_run_id
 
 STAGES = [
     "Financial research",
@@ -40,10 +43,14 @@ class AgentUsage:
     input_tokens: int = 0
     output_tokens: int = 0
     total_tokens: int = 0
+    model: str = ""
+    est_cost_usd: float = 0.0  # estimate from the ledger price table; 0 if the model is unpriced
 
     @classmethod
-    def from_usage(cls, agent: str, u: Usage) -> AgentUsage:
-        return cls(agent, u.requests, u.input_tokens, u.output_tokens, u.total_tokens)
+    def from_usage(cls, agent: str, u: Usage, role: str) -> AgentUsage:
+        model = get_agent_model(role)
+        cost, _ = estimate_cost(model, u.input_tokens, u.output_tokens)
+        return cls(agent, u.requests, u.input_tokens, u.output_tokens, u.total_tokens, model, cost)
 
 
 @dataclass
@@ -79,6 +86,7 @@ class ResearchRun:
             total.input_tokens += u.input_tokens
             total.output_tokens += u.output_tokens
             total.total_tokens += u.total_tokens
+            total.est_cost_usd += u.est_cost_usd
         return total
 
     def retry_hook(self, agent: str) -> Callable[[str], None]:
@@ -91,7 +99,11 @@ class ResearchRun:
             f"output={u.output_tokens:,}, total={u.total_tokens:,} tokens"
             for u in [*self.usage, self.combined_usage]
         ]
-        return lines + [f"Tavily requests: {self.tavily_requests}"]
+        models = ", ".join(sorted({u.model for u in self.usage if u.model}))
+        return lines + [
+            f"Tavily requests: {self.tavily_requests}",
+            f"Estimated LLM cost: ${self.combined_usage.est_cost_usd:.4f} ({models}; estimate from token counts)",
+        ]
 
 
 def build_source_map(run: ResearchRun) -> dict[str, SourceRef]:
@@ -127,6 +139,8 @@ async def run_full_research(
     ticker: str, progress: Callable[[int, str], None] = lambda i, name: None
 ) -> ResearchRun:
     """Run all five stages once, sequentially. `progress(i, name)` is called before each stage."""
+    check_budget()  # refuse to start a paid run once this month's budget is used up
+    current_run_id.set(new_run_id())  # groups this run's ledger rows
     run = ResearchRun(ticker=ticker.strip().upper())
 
     progress(1, STAGES[0])
@@ -139,7 +153,7 @@ async def run_full_research(
         run.financial, u = await run_financial_research(
             fin, on_retry=run.retry_hook("FinancialResearchAgent")
         )
-        run.usage.append(AgentUsage.from_usage("FinancialResearchAgent", u))
+        run.usage.append(AgentUsage.from_usage("FinancialResearchAgent", u, "research"))
         run.completed_stages.append(STAGES[0])
     except Exception as exc:  # LLM/API failure: deterministic data is still used downstream
         run.stage_errors[STAGES[0]] = f"{type(exc).__name__}: {exc}"
@@ -151,7 +165,7 @@ async def run_full_research(
         run.filings, u = await run_filings_research(
             run.filing_evidence, on_retry=run.retry_hook("FilingsResearchAgent")
         )
-        run.usage.append(AgentUsage.from_usage("FilingsResearchAgent", u))
+        run.usage.append(AgentUsage.from_usage("FilingsResearchAgent", u, "research"))
         run.completed_stages.append(STAGES[1])
     except Exception as exc:
         run.stage_errors[STAGES[1]] = f"{type(exc).__name__}: {exc}"
@@ -162,7 +176,7 @@ async def run_full_research(
         run.market, u = await run_market_research(
             run.web_evidence, fin, on_retry=run.retry_hook("MarketResearchAgent")
         )
-        run.usage.append(AgentUsage.from_usage("MarketResearchAgent", u))
+        run.usage.append(AgentUsage.from_usage("MarketResearchAgent", u, "research"))
         run.warnings += [f"Market: {w}" for w in run.market.warnings]
         run.completed_stages.append(STAGES[2])
     except Exception as exc:
@@ -175,7 +189,7 @@ async def run_full_research(
         fin, _catalog(run.sources), run.financial, run.filings, run.market, run.stage_errors,
         on_retry=run.retry_hook("AnalystAgent"),
     )
-    run.usage.append(AgentUsage.from_usage("AnalystAgent", u))
+    run.usage.append(AgentUsage.from_usage("AnalystAgent", u, "analyst"))
     run.warnings += run.analysis.validation_warnings
     run.completed_stages.append(STAGES[3])
 
@@ -183,7 +197,7 @@ async def run_full_research(
     run.draft, writer_warnings, u = await run_writer(
         run.analysis, run.sources, on_retry=run.retry_hook("WriterAgent")
     )
-    run.usage.append(AgentUsage.from_usage("WriterAgent", u))
+    run.usage.append(AgentUsage.from_usage("WriterAgent", u, "writer"))
     run.warnings += writer_warnings
     run.completed_stages.append(STAGES[4])
 

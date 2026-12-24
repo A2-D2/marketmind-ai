@@ -11,7 +11,9 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-from marketmind.agents.filings_research import DEFAULT_MODEL, run_filings_research  # noqa: E402
+from marketmind.agents.filings_research import run_filings_research  # noqa: E402
+from marketmind.llm.config import get_agent_model  # noqa: E402
+from marketmind.llm.ledger import BudgetExceeded, check_budget  # noqa: E402
 from marketmind.data.filings import (  # noqa: E402
     EdgarIdentityError,
     get_latest_10k_evidence,
@@ -34,6 +36,10 @@ async def main():
     try:
         require_edgar_identity()
     except EdgarIdentityError as exc:
+        sys.exit(str(exc))
+    try:
+        check_budget()
+    except BudgetExceeded as exc:
         sys.exit(str(exc))
 
     ev = get_latest_10k_evidence(ticker)
@@ -61,7 +67,7 @@ async def main():
         print(f"  - {item}")
 
     print(
-        f"\nToken usage ({os.getenv('OPENAI_MODEL', DEFAULT_MODEL)}): "
+        f"\nToken usage ({get_agent_model('research')}): "
         f"requests={usage.requests} input={usage.input_tokens} "
         f"output={usage.output_tokens} total={usage.total_tokens}"
     )

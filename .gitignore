@@ -11,3 +11,6 @@ __pycache__/
 cache/
 data_cache/
 outputs/
+/data/
+.playwright-mcp/
+*.tsbuildinfo

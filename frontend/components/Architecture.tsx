@@ -128,7 +128,7 @@ function Source({ children, s, stage }: { children: ReactNode; s: StageId; stage
   return (
     <span
       className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10.5px] transition-colors duration-200 ${
-        stage === s ? "border-accent/50 text-accent-soft" : "border-line text-muted"
+        stage === s ? "border-accent/50 text-accent" : "border-line text-muted"
       }`}
     >
       {children}
@@ -178,7 +178,7 @@ export default function Architecture() {
   const p = { stage, node, onSelect: selectNode };
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl px-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-fg">How MarketMind works</h1>
@@ -186,7 +186,7 @@ export default function Architecture() {
             LLM agents reason; deterministic Python controls numbers, sources and validation.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {STAGES.map((s) => (
             <button
               key={s.id}
@@ -195,7 +195,7 @@ export default function Architecture() {
                 stage === s.id ? "border-accent bg-accent/10 text-fg" : "border-line text-muted hover:border-faint hover:text-fg"
               }`}
             >
-              <span className={`font-mono text-[11px] ${stage === s.id ? "text-accent-soft" : "text-faint"}`}>{s.n}</span>
+              <span className={`font-mono text-[11px] ${stage === s.id ? "text-accent" : "text-faint"}`}>{s.n}</span>
               {s.label}
             </button>
           ))}
@@ -216,7 +216,7 @@ export default function Architecture() {
           {/* Ticker */}
           <div className="flex w-[84px] shrink-0 items-center">
             <Box {...p} id="ticker">
-              <div className="mt-1.5 font-mono text-[15px] text-accent-soft">MU</div>
+              <div className="mt-1.5 font-mono text-[15px] text-accent">MU</div>
             </Box>
           </div>
           <Arrow dim={stage !== null} />
@@ -319,7 +319,7 @@ export default function Architecture() {
         </section>
       </div>
       <p className="mt-3 text-right font-mono text-[10.5px] text-faint">Keys: 1 · 2 · 3 select a stage · 0 shows all</p>
-    </main>
+    </div>
   );
 }
 
@@ -336,7 +336,7 @@ function StageColumn({
     >
       <div
         className={`mb-2 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-colors duration-200 ${
-          highlighted ? "text-accent-soft" : on ? "text-muted" : "text-faint/60"
+          highlighted ? "text-accent" : on ? "text-muted" : "text-faint/60"
         }`}
       >
         {label}

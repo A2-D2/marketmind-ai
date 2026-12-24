@@ -5,3 +5,6 @@ openai-agents>=0.2
 pydantic>=2.0
 edgartools>=4.0
 tavily-python>=0.7
+fastapi>=0.110
+uvicorn>=0.30
+pypdf>=6.10,<7

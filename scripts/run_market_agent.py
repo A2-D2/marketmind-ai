@@ -13,7 +13,9 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-from marketmind.agents.market_research import DEFAULT_MODEL, run_market_research  # noqa: E402
+from marketmind.agents.market_research import run_market_research  # noqa: E402
+from marketmind.llm.config import get_agent_model  # noqa: E402
+from marketmind.llm.ledger import BudgetExceeded, check_budget  # noqa: E402
 from marketmind.data.financials import get_company_financials  # noqa: E402
 from marketmind.data.web_research import (  # noqa: E402
     TavilyKeyError,
@@ -52,6 +54,10 @@ async def main():
     try:
         require_tavily_key()
     except TavilyKeyError as exc:
+        sys.exit(str(exc))
+    try:
+        check_budget()
+    except BudgetExceeded as exc:
         sys.exit(str(exc))
 
     target = get_company_financials(args.ticker, history_period="5d")
@@ -107,7 +113,7 @@ async def main():
 
     print(f"\nTavily requests: {ev.tavily_requests} (credits: {ev.tavily_credits or 'n/a'})")
     print(
-        f"Token usage ({os.getenv('OPENAI_MODEL', DEFAULT_MODEL)}): "
+        f"Token usage ({get_agent_model('research')}): "
         f"requests={usage.requests} input={usage.input_tokens} "
         f"output={usage.output_tokens} total={usage.total_tokens}"
     )

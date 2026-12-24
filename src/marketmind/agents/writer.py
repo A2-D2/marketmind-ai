@@ -9,11 +9,10 @@ rendered by code from upstream data, so the LLM cannot alter numbers or URLs.
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from agents import Agent, Runner
+from agents import Agent
 from agents.usage import Usage
 from pydantic import BaseModel, Field
 
@@ -28,8 +27,9 @@ from marketmind.agents.filings_research import FilingsResearchOutput
 from marketmind.agents.financial_research import build_agent_input as fin_input
 from marketmind.agents.market_research import MarketResearchOutput
 from marketmind.data.financials import CompanyFinancials
+from marketmind.llm.config import get_agent_model
+from marketmind.llm.runner import run_agent
 
-DEFAULT_MODEL = "gpt-4.1-mini"
 
 
 @dataclass
@@ -102,7 +102,7 @@ def create_writer_agent(model: str | None = None) -> Agent:
     return Agent(
         name="WriterAgent",
         instructions=INSTRUCTIONS,
-        model=model or os.getenv("OPENAI_MODEL", DEFAULT_MODEL),
+        model=model or get_agent_model("writer"),
         output_type=ReportDraft,
     )
 
@@ -147,7 +147,7 @@ async def run_writer(
     """
     agent = create_writer_agent(model)
     prompt = build_agent_input(analysis, sources)
-    result = await Runner.run(agent, prompt)
+    result = await run_agent(agent, prompt)
     usage = result.context_wrapper.usage
     draft = result.final_output
 
@@ -161,7 +161,7 @@ async def run_writer(
             "Rewrite the full report citing only ids from 'sources' on every factual bullet, "
             "without valuation judgement terms."
         )
-        retry = await Runner.run(agent, retry_prompt)
+        retry = await run_agent(agent, retry_prompt)
         usage.add(retry.context_wrapper.usage)
         draft = retry.final_output
         problems = validate_output(draft, known)

@@ -13,13 +13,12 @@ Every claim cites ids from the source map built by the pipeline:
 from __future__ import annotations
 
 import json
-import os
 import re
 from collections.abc import Callable
 from statistics import median
 from typing import Literal
 
-from agents import Agent, Runner
+from agents import Agent
 from agents.usage import Usage
 from pydantic import BaseModel, Field
 
@@ -27,8 +26,9 @@ from marketmind.agents.filings_research import FilingsResearchOutput
 from marketmind.agents.financial_research import FinancialResearchOutput, build_agent_input as fin_input
 from marketmind.agents.market_research import MarketResearchOutput
 from marketmind.data.financials import CompanyFinancials
+from marketmind.llm.config import get_agent_model
+from marketmind.llm.runner import run_agent
 
-DEFAULT_MODEL = "gpt-4.1-mini"
 FIN_ID, COMPS_ID = "FIN-01", "COMPS-01"
 _SUMMARY_MAX_CHARS = 800
 _RATIOS = ("trailing_pe", "forward_pe", "ev_to_ebitda", "price_to_sales")
@@ -219,7 +219,7 @@ def create_analyst_agent(model: str | None = None) -> Agent:
     return Agent(
         name="AnalystAgent",
         instructions=INSTRUCTIONS,
-        model=model or os.getenv("OPENAI_MODEL", DEFAULT_MODEL),
+        model=model or get_agent_model("analyst"),
         output_type=AnalystOutput,
     )
 
@@ -299,7 +299,7 @@ async def run_analyst(
     """
     agent = create_analyst_agent(model)
     prompt = build_agent_input(fin, source_catalog, financial, filings, market, stage_errors or {})
-    result = await Runner.run(agent, prompt)
+    result = await run_agent(agent, prompt)
     usage = result.context_wrapper.usage
     out = result.final_output
 
@@ -313,7 +313,7 @@ async def run_analyst(
             "Rewrite the full analysis citing only ids from source_catalog, and describe "
             "valuation differences factually without valuation judgement terms."
         )
-        retry = await Runner.run(agent, retry_prompt)
+        retry = await run_agent(agent, retry_prompt)
         usage.add(retry.context_wrapper.usage)
         out = retry.final_output
         problems = validate_output(out, known)
