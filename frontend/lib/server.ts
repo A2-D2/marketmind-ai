@@ -37,7 +37,7 @@ export function redact(text: string): string {
 
 // Guard for endpoints that spend money. The Host check stops DNS rebinding and LAN access; the
 // Origin and JSON checks stop other websites from posting here with a "simple" request.
-const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+export const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 export function rejectUntrusted(request: Request): Response | null {
   const host = request.headers.get("host") ?? "";

@@ -1,7 +1,6 @@
 # Roadmap
 
-Direction: a personal learning environment. Practice and understanding first; tools explain afterwards.
-Order follows that: replay practice → backtesting → AI review → progress → agentic experiments → live extras.
+Personal equity research and independent learning come first. Charts support the learning exercises. Day trading and live monitoring are secondary.
 
 Legend: ✅ done · 🔜 next · ⬜ planned. Acceptance criteria are what "done" means; each needs a test or a
 recorded manual check.
@@ -35,7 +34,14 @@ Acceptance (met):
 Acceptance (met): `pytest`, `ruff`, `pyright`, `npm run lint`, `typecheck`, `build` pass; UI inspected in a browser
 at desktop and 390 px; no fake metrics or non-functional controls.
 
-## 🔜 M2: Practice trades inside replay
+## M1.2 · Equity research and learning workspace
+
+- Six lessons with exercises, original explanations, references and persistent progress.
+- Local searchable library, private trading opinions and delayed outcome checks.
+- Structured Socratic tutor with per-question consent and optional financial context.
+- Offline acceptance fixtures in `tests/test_study.py` cover ranking, extraction, grounding and privacy.
+
+## ⬜ M2: Practice trades inside replay
 
 Goal: act on what you see, then learn from it.
 
@@ -68,7 +74,7 @@ Acceptance:
 - "Explain this chart/trade/metric": Python gathers facts (position, P&L, indicator values at the time, what
   happened next *after the trade is closed*), one LLM call turns them into a short review. The model never
   computes numbers and never sees candles after the review point of an open replay.
-- Role `tutor` added to `llm/config.py`; every call lands in the ledger; reviews cached by input hash; context
+- Reuse the `tutor` role in `llm/config.py`; every call lands in the ledger; reviews cached by input hash; context
   capped; cheap model by default.
 
 Acceptance:

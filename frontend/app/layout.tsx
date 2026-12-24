@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "MarketMind",
-  description: "Trading research, charts and replay.",
+  description: "Personal equity research and independent trading education.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

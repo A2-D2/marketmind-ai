@@ -20,8 +20,9 @@ def test_model_resolution_order(monkeypatch):
     monkeypatch.setenv("MARKETMIND_MODEL_ANALYST", "gpt-4.1-nano")
     assert get_agent_model("analyst") == "gpt-4.1-nano"
     assert get_agent_model("writer") == "gpt-4.1"
+    assert get_agent_model("tutor") == "gpt-4.1"
     with pytest.raises(ValueError):
-        get_agent_model("tutor")
+        get_agent_model("unknown")
 
 
 def test_local_provider_is_reserved_not_silently_used(monkeypatch):

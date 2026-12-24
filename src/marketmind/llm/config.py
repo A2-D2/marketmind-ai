@@ -16,7 +16,7 @@ DEFAULT_MODEL = "gpt-4.1-mini"
 DEFAULT_MONTHLY_BUDGET_USD = 5.0
 
 # research = financial + filings + market agents; the others map 1:1 to an agent.
-ROLES = ("research", "analyst", "writer")
+ROLES = ("research", "analyst", "writer", "tutor")
 
 
 def llm_provider() -> str:

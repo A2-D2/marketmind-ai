@@ -14,7 +14,7 @@ testpaths = ["tests"]
 
 [tool.pyright]
 # New modules are type-checked; the original agents/data code predates Pyright and is not gated.
-include = ["src/marketmind/marketdata", "src/marketmind/llm", "src/marketmind/api", "src/marketmind/db.py", "tests"]
+include = ["src/marketmind/study", "src/marketmind/marketdata", "src/marketmind/llm", "src/marketmind/api", "src/marketmind/db.py", "tests"]
 extraPaths = ["src", "."]
 venvPath = "."
 venv = ".venv"

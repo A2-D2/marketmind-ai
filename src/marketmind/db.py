@@ -55,6 +55,22 @@ CREATE TABLE IF NOT EXISTS llm_usage (
     priced INTEGER NOT NULL        -- 0 = model missing from the price table (cost counted as 0)
 );
 CREATE INDEX IF NOT EXISTS llm_usage_ts ON llm_usage (ts);
+
+CREATE TABLE IF NOT EXISTS progress (
+    lesson TEXT PRIMARY KEY, answer TEXT NOT NULL, complete INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY, digest TEXT UNIQUE NOT NULL, title TEXT NOT NULL,
+    source TEXT NOT NULL, filename TEXT, imported TEXT DEFAULT CURRENT_TIMESTAMP, parts INTEGER NOT NULL
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS passages USING fts5(
+    doc UNINDEXED, part UNINDEXED, title, body, tokenize='porter unicode61'
+);
+CREATE TABLE IF NOT EXISTS ideas (
+    id INTEGER PRIMARY KEY, source TEXT NOT NULL, published TEXT NOT NULL, original TEXT NOT NULL,
+    details TEXT NOT NULL, outcome TEXT, UNIQUE(source,published,original)
+);
+CREATE TABLE IF NOT EXISTS tutor_cache (digest TEXT PRIMARY KEY, response TEXT NOT NULL);
 """
 
 

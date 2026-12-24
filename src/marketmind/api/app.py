@@ -15,6 +15,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, ValidationError
 
+from marketmind.api.study import router
+from marketmind.study.ideas import refresh
 from marketmind.db import ROOT
 from marketmind.llm.ledger import month_status
 from marketmind.marketdata.models import INTERVAL_SECONDS, DataUnavailable, UnsupportedRequest
@@ -173,3 +175,11 @@ def step_replay(session_id: str, body: ReplayStep) -> dict:
 @app.get("/llm/usage")
 def llm_usage() -> dict:
     return month_status(time.time())
+
+
+@router.post("/ideas/{idea_id}/refresh")
+def refresh_outcome(idea_id: int) -> dict:
+    return _call(refresh, idea_id, market_data())
+
+
+app.include_router(router)

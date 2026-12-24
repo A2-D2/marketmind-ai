@@ -91,3 +91,34 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.study {
+  max-width: 70rem;
+  margin: auto;
+  padding: clamp(2rem, 5vw, 5rem) 1.25rem;
+  overflow-wrap: anywhere;
+}
+.study h1 { font: 400 clamp(2rem, 5vw, 3.5rem)/1.08 var(--font-serif); letter-spacing: -.03em; }
+.study h2 { font: 400 1.65rem/1.2 var(--font-serif); }
+.study :is(input:not([type=checkbox]), textarea) {
+  display: block;
+  width: 100%;
+  margin-top: .35rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: .6rem .8rem;
+  color: var(--color-fg);
+}
+.study :is(button,summary,input[type=file]) { cursor: pointer; }
+.study button, .study a { color: var(--color-accent); }
+.study :is(button,a):hover { text-decoration: underline; }
+.study button.primary {
+  border-radius: var(--radius-md);
+  padding: .6rem 1rem;
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.study button:disabled { opacity: .55; cursor: wait; }
+.study label { display: block; color: var(--color-muted); font-size: .9rem; }
+.study section { min-width: 0; }

@@ -122,7 +122,7 @@ No N+1: a replay step is a fixed handful of queries regardless of bar count.
 
 Code: `src/marketmind/llm/`, `pipeline.py`.
 
-- `config.get_agent_model(role)` with roles `research | analyst | writer`. Resolution:
+- `config.get_agent_model(role)` with roles `research | analyst | writer | tutor`. Resolution:
   `MARKETMIND_MODEL_<ROLE>` → `OPENAI_MODEL` → `gpt-4.1-mini`. All five agents use it.
 - `MARKETMIND_LLM_PROVIDER` other than `openai` raises `NotImplementedError`: the seam for a future
   OpenAI-compatible local model (not implemented, never silently falls back).
@@ -168,8 +168,30 @@ down warn`, `font-sans/serif/mono`, `radius-sm/md/lg`, `ease-out`, and utilities
 Contrast: `faint` on `bg` ≥ 4.5:1. Motion: a single 220 ms fade for appearing elements and colour transitions;
 disabled under `prefers-reduced-motion`. Fonts are system fonts (`ui-serif` gives New York on macOS).
 
-The home visual (`components/ReplayVisual.tsx`) is an original, seeded SVG of candles revealed up to a cursor; it
-is captioned as an illustration with synthetic data.
+The home page links directly to the curriculum, research reports, library, updates and charts.
+
+### Learning and research
+
+The local `/study` router exposes course, progress, documents, ideas, refresh and tutor endpoints
+through the Next proxy. Study writes require same-origin localhost JSON in the proxy. The Python
+router rejects browser origins. User source names are plain text.
+
+- Lesson keys identify progress rows. A completed exercise needs a written response.
+- Document text is whitespace-normalised and deduplicated by SHA-256. One transaction stores
+  metadata and overlapping passages of up to 900 characters in SQLite FTS5. BM25 ranks
+  full-text matches with row ID as tie breaker. Lists return 20 rows plus a continuation flag.
+- Update identity includes the private source, publication day and original line. The parser uses
+  explicit labels and skips ambiguous lines. An absent direction stays unspecified. Levels
+  must straddle the entry and agree with any explicit direction before tracking.
+  Refresh uses MarketData and a separate daily view, independent of any replay cursor.
+  The tutor never queries updates.
+- One Agents SDK turn per uncached tutor question, with tracing disabled and at most 150 output
+  tokens. Only opted-in excerpts, lesson material, question and optional financial evidence enter
+  the prompt. Python resolves evidence and follow-up questions by index. A note needs a body
+  match to be shared, appears as unverified text and cannot be the only evidence.
+  Overlapping identical requests share successful results in the local API process.
+  Cache keys cover the model, instructions and context, plus the local day for company data.
+  No AI calls for import, extraction, search, progress or outcome checks.
 
 ## Security boundaries
 
@@ -185,4 +207,4 @@ is captioned as an illustration with synthetic data.
 - Holidays and early closes are not modelled; non-NY exchanges use conservative daily completion.
 - History revisions (splits) refresh weekly.
 - Pyright gates only the new modules; the original agents/data code predates it and has type errors.
-- Not yet built: backtesting, trades/journal, AI tutor, progress tracking, local models (see ROADMAP).
+- Not yet built: backtesting, trades/journal, local models (see ROADMAP).

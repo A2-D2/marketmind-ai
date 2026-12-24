@@ -5,8 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const LINKS = [
-  { href: "/markets", label: "Markets" },
+  { href: "/learn", label: "Learn" },
   { href: "/research", label: "Research" },
+  { href: "/library", label: "Library" },
+  { href: "/updates", label: "Updates" },
+  { href: "/markets", label: "Charts" },
 ];
 
 interface Usage {
@@ -47,11 +50,11 @@ export default function Nav() {
   const path = usePathname();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-8 px-4 sm:px-8">
+      <div className="mx-auto flex flex-wrap min-h-14 max-w-[1600px] items-center gap-x-8 gap-y-1 py-2 px-4 sm:px-8">
         <Link href="/" className="display text-[20px] text-fg">
           MarketMind
         </Link>
-        <nav className="flex items-center gap-6">
+        <nav className="order-last flex w-full justify-between sm:order-none sm:w-auto sm:gap-5">
           {LINKS.map((l) => {
             const active = path.startsWith(l.href);
             return (
